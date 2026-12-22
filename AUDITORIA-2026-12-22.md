@@ -3,6 +3,14 @@
 CLI em Rust para scaffolding e orquestração de programas Solana (Anchor + Pinocchio).
 Branch auditada: `Pantani/project-audit-2d043a` · ~17.814 LOC em 85 arquivos `src/`.
 
+> **Status (PR #26):** o restante do relatório é o snapshot original da auditoria
+> e é mantido como registro. Já foram resolvidos neste PR: **A1** (`chain deploy`
+> agora retorna erro, exit 4), **A2** (`docs/site/book/` desversionado), **A4**
+> (job `cargo audit` no CI), **A5** (`indexmap`/`once_cell` removidas), **A6**
+> (validação de identificadores consolidada em `src/ident.rs`), **A7** (doc do
+> gRPC corrigida) e **A8** (`docs.yml` pinado por SHA). **A3** (split de
+> `scaffold.rs`/`chain.rs`) permanece em aberto.
+
 ---
 
 ## 1. Estado de saúde (snapshot)
@@ -67,7 +75,7 @@ Jobs em `ci.yml`: `fmt`, `clippy`, `test`, `cli-integration`, `feature-gates`, `
 ## 3. Testes
 
 - **Cobertura ampla e bem estruturada:** 400 funções de teste no total (`tests/` + inline), incluindo golden snapshots (`insta`), round-trip de rustfmt, compile-checks sobre workspaces gerados, e smokes de grupo de comandos rodando o binário real.
-- **Os 7 `#[ignore]` são legítimos** — exigem toolchain pesada real (Anchor/Solana em `tests/integration_anchor.rs`; `pnpm install` em `tests/generate.rs:485`) e estão bem documentados. **Risco:** testes gated tendem a apodrecer silenciosamente. Recomendo um workflow agendado (ou `workflow_dispatch`) que instale a toolchain real e rode `cargo test -- --ignored`, nem que seja semanal, para provar que não só "pulam".
+- **Os 7 `#[ignore]` são legítimos** — exigem toolchain pesada real (Anchor/Solana em `tests/integration_anchor.rs`; `pnpm install` em `tests/generate.rs:485`) e estão bem documentados. Além do `#[ignore]`, vários testes pesados ficam atrás de *env vars* e só "pulam" com uma mensagem quando elas não estão setadas (`SUNSCREEN_REAL_TOOLCHAIN`, `SUNSCREEN_COMPILE_TESTS`, `SUNSCREEN_FRONTEND_COMPILE_TESTS`, `SUNSCREEN_PINOCCHIO_SBF`, `SUNSCREEN_DIST`), orquestrados por `scripts/integration-heavy.sh`. **Risco:** testes gated tendem a apodrecer silenciosamente. Recomendo um workflow agendado (ou `workflow_dispatch`) que instale a toolchain real **e Node.js + pnpm** (necessários para o typecheck de frontend) e rode `scripts/integration-heavy.sh` com as flags acima em `1` — não basta `cargo test -- --ignored`, pois sem as env vars o typecheck de frontend apenas imprime "skipping" e passa.
 - **`--no-default-features` é compilado mas não testado** no CI (job `feature-gates` só faz `cargo build`). Como os testes de onboarding são `cfg(feature = "onboarding")`, nenhum teste roda sem default features. Risco baixo, mas um `cargo test --no-default-features` fecharia o buraco.
 
 ---

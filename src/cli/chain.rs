@@ -36,7 +36,9 @@ pub enum ChainCmd {
     Serve(ServeArgs),
     /// Build all programs in the workspace.
     Build(BuildArgs),
-    /// Deploy programs to a cluster (stub).
+    /// Deploy programs to a cluster. Not implemented yet (the planned
+    /// verifiable-build + IDL-diff flow lives here per ADR-0001); use the
+    /// top-level `sunscreen deploy` command in the meantime.
     Deploy,
     /// Audit workspace marker integrity. Pass `--fix-markers` to insert
     /// missing markers in-place.
@@ -107,14 +109,14 @@ pub fn run(cmd: &ChainCmd, json: bool) -> Result<i32, SunscreenError> {
         ChainCmd::New(args) => run_new(args, json),
         ChainCmd::Serve(args) => run_serve(args, json),
         ChainCmd::Build(args) => run_build(args, json),
-        ChainCmd::Deploy => stub("chain deploy"),
+        ChainCmd::Deploy => Err(SunscreenError::UserInput(
+            "`sunscreen chain deploy` is not implemented yet (planned: verifiable \
+             builds + on-chain IDL diffing, see ADR-0001). Use `sunscreen deploy` \
+             for the current deploy flow."
+                .into(),
+        )),
         ChainCmd::Doctor(args) => run_doctor(args, json),
     }
-}
-
-fn stub(name: &str) -> Result<i32, SunscreenError> {
-    eprintln!("{name}: TODO (Phase 2+)");
-    Ok(0)
 }
 
 fn run_serve(args: &ServeArgs, json: bool) -> Result<i32, SunscreenError> {

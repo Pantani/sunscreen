@@ -136,11 +136,19 @@ adapter:
 
 ### gRPC
 
-The gRPC transport is defined by [`proto/plugin.proto`](../../proto/plugin.proto)
-and targets a local supervisor-owned `tonic` endpoint. It is the default for
-compiled plugins and performance-sensitive hooks because request and response
-shapes are schema-checked. The endpoint is local-only; plugins do not open
-public network listeners as part of the contract.
+> **Status: contract defined, runtime not yet implemented.** The gRPC
+> transport is specified by [`proto/plugin.proto`](../../proto/plugin.proto)
+> so compiled plugins have a stable, schema-checked surface to target, but the
+> supervised `tonic` endpoint is **not wired yet**. Running a gRPC-declared
+> plugin today returns a `plugin_runtime` error directing you to use a stdio
+> plugin; stdio JSON-RPC is currently the only transport that actually
+> executes commands. Track this under Phase 6 follow-ups.
+
+Once implemented, the gRPC transport will target a local supervisor-owned
+`tonic` endpoint and become the default for compiled plugins and
+performance-sensitive hooks, because request and response shapes are
+schema-checked. The endpoint is local-only; plugins do not open public network
+listeners as part of the contract.
 
 ### stdio JSON-RPC
 

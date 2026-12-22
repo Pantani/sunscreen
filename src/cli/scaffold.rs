@@ -1587,21 +1587,14 @@ fn list_existing_instructions(program: &ProgramView) -> Vec<String> {
 // ---------------------------------------------------------------------------
 
 fn validate_ident(value: &str, what: &str) -> Result<(), SunscreenError> {
-    if value.is_empty() {
-        return Err(SunscreenError::UserInput(format!("{what} is empty")));
-    }
-    let first = value.chars().next().unwrap();
-    if !first.is_ascii_alphabetic() && first != '_' {
-        return Err(SunscreenError::UserInput(format!(
-            "{what} `{value}` must start with a letter or `_`"
-        )));
-    }
-    if !value.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-        return Err(SunscreenError::UserInput(format!(
-            "{what} `{value}` may only contain letters, digits, and `_`"
-        )));
-    }
-    Ok(())
+    crate::ident::validate(
+        value,
+        what,
+        &crate::ident::IdentSpec {
+            allow_leading_underscore: true,
+            allow_dash: false,
+        },
+    )
 }
 
 fn relative_to(root: &std::path::Path, target: &std::path::Path) -> PathBuf {
@@ -2935,24 +2928,14 @@ fn emit_program_result(
 }
 
 fn validate_program_name(name: &str) -> Result<(), SunscreenError> {
-    if name.is_empty() {
-        return Err(SunscreenError::UserInput("program name is empty".into()));
-    }
-    let first = name.chars().next().unwrap();
-    if !first.is_ascii_alphabetic() {
-        return Err(SunscreenError::UserInput(format!(
-            "program name `{name}` must start with an ASCII letter"
-        )));
-    }
-    if !name
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-    {
-        return Err(SunscreenError::UserInput(format!(
-            "program name `{name}` may only contain letters, digits, '-', and '_'"
-        )));
-    }
-    Ok(())
+    crate::ident::validate(
+        name,
+        "program name",
+        &crate::ident::IdentSpec {
+            allow_leading_underscore: false,
+            allow_dash: true,
+        },
+    )
 }
 
 fn validate_program_id(id: &str) -> Result<(), SunscreenError> {

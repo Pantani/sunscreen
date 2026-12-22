@@ -21,6 +21,8 @@ env:
 # actions/checkout v4.2.2 -> 11bd71901bbe5b1630ceea73d27597364c9af683
 # dtolnay/rust-toolchain stable -> 29eef336d9b2848a0b548edc03f92a220660cdb8
 # Swatinem/rust-cache v2.7.8 -> aa7c1c80a07a27a84c0aa76d0cef0aad3830e330
+# taiki-e/install-action v2 (cargo-llvm-cov) -> cb21635faa06ceaf680d847699fdb2eecaf38b39
+# codecov/codecov-action v5 -> 0fb7174895f61a3b6b78fc075e0cd60383518dac
 jobs:
   fmt:
     name: Format
@@ -68,6 +70,31 @@ jobs:
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8
       - uses: Swatinem/rust-cache@aa7c1c80a07a27a84c0aa76d0cef0aad3830e330
       - run: cargo test --locked --all --all-features --no-fail-fast
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@aa7c1c80a07a27a84c0aa76d0cef0aad3830e330
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39
+        with:
+          tool: cargo-llvm-cov
+      - name: Generate coverage (lcov)
+        run: cargo llvm-cov --locked --all --all-features --lcov --output-path lcov.info
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac
+        with:
+          files: lcov.info
+          fail_ci_if_error: false
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   cli-integration:
     name: CLI integration smoke

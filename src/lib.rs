@@ -8,6 +8,7 @@ pub mod codegen;
 pub mod config;
 pub mod error;
 pub mod fsutil;
+pub mod ident;
 #[cfg(feature = "onboarding")]
 pub mod onboarding;
 pub mod plugin;

@@ -264,24 +264,14 @@ fn build_context(name: &str, frontend: Frontend) -> serde_json::Value {
 }
 
 pub(crate) fn validate_name(name: &str) -> Result<(), SunscreenError> {
-    if name.is_empty() {
-        return Err(SunscreenError::UserInput("project name is empty".into()));
-    }
-    let first = name.chars().next().unwrap();
-    if !first.is_ascii_alphabetic() {
-        return Err(SunscreenError::UserInput(
-            "project name must start with an ASCII letter".into(),
-        ));
-    }
-    if !name
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-    {
-        return Err(SunscreenError::UserInput(
-            "project name may only contain letters, digits, '-' and '_'".into(),
-        ));
-    }
-    Ok(())
+    crate::ident::validate(
+        name,
+        "project name",
+        &crate::ident::IdentSpec {
+            allow_leading_underscore: false,
+            allow_dash: true,
+        },
+    )
 }
 
 fn dir_not_empty(p: &Path) -> Result<bool, SunscreenError> {

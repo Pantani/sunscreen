@@ -1,5 +1,7 @@
 # sunscreen
 
+[![codecov](https://codecov.io/gh/Pantani/sunscreen/graph/badge.svg)](https://codecov.io/gh/Pantani/sunscreen)
+
 > A Rust CLI for scaffolding, repairing, and orchestrating Solana Anchor and Pinocchio workspaces.
 
 `sunscreen` helps Solana developers move from an empty folder to a working Anchor or Pinocchio project without hand-stitching `anchor`, `solana`, `cargo`, `codama`, `surfpool`, and frontend tooling. It focuses on deterministic project generation, marker-based incremental edits, plugins, and a supervised local development loop.
